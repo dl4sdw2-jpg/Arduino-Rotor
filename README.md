@@ -1,55 +1,65 @@
-# Rotator 1.5 – Antennenrotor-Steuerung (Arduino Mega 2560)
+# Rotator 1.5 – Antenna Rotor Controller (Arduino Mega 2560)
 
-Ersatz für die Original-Steuerung eines AC-Rotors. Der Rotor wird über zwei
-Relais gesteuert: eines für die Drehrichtung, eines für die Motorleistung.
-Die Position wird **rein zeitbasiert** berechnet – es gibt keine
-Positionsrückmeldung vom Rotor.
+Replacement controller for a low-cost TV antenna rotor. The rotor is controlled 
+using two relays: one for rotation direction and one for motor power. The rotor 
+position is calculated purely based on time; there is no position feedback from 
+the rotor.
 
-- **Zielvorwahl** per Drehgeber (0–360°)
-- **Handbetrieb** über zwei Taster (links/rechts)
-- **16×2-LCD** (I²C) für Ist-/Sollposition und Status
-- **Kalibrierfunktion** für den mechanischen Nullpunkt
-- **Yaesu-kompatible serielle Schnittstelle** (getestet mit N1MM+, DXLab DXView
-  und einer eigenen DXRotor-Anwendung)
-- Position und Rotationszeit werden im **EEPROM** gespeichert
+## License Notice
+This software is released under the GNU General Public License v3.0 (GPL-3.0) 
+and is provided free of charge. You are free to use, study, modify, and 
+redistribute it under the terms of the GPL-3.0 license.
+
+## Features
+
+- **Target preset** via rotary encoder (0–360°)
+- **Manual mode** using two push buttons (left/right)
+- **16×2 LCD** (I²C) showing current/target position and status
+- **Calibration function** for the mechanical zero position
+- **Yaesu-compatible serial interface** (tested with N1MM+, DXLab DXView and a
+  custom DXRotor application)
+- Position and rotation time are stored in **EEPROM**
+
+
+
 
 ## Hardware
 
-| Bauteil | Hinweis |
+| Part | Note |
 | --- | --- |
-| Arduino **Mega 2560** | erforderlich (Pins 20/21 für I²C, 22/23 für Relais) |
-| 2 Relaismodule | einpolig, für Richtung und Motorschaltung |
-| Drehgeber mit Taster | z. B. KY-040 |
-| 2 Taster | für Handbetrieb links/rechts und Kalibrierung |
-| LCD 16×2 mit I²C-Adapter | Adresse meist `0x27` oder `0x3F` |
-| Transformator | Spannung, bei der der Rotor sicher anläuft (meist 18 V AC) |
+| Arduino **Mega 2560** | required (pins 20/21 for I²C, 22/23 for the relays) |
+| 2 relay modules | single-pole, for direction and motor switching |
+| Rotary encoder with push button | e.g. KY-040 |
+| 2 push buttons | for manual left/right and calibration |
+| LCD 16×2 with I²C adapter | address usually `0x27` or `0x3F` |
+| Transformer | voltage at which the rotator starts reliably (usually 18 V AC) |
 
-Der Sketch ersetzt die komplette Originalsteuerung. Oft lässt sich der
-18-V-Trafo des defekten Original-Controllers weiterverwenden. Andernfalls
-zuerst die Anlaufspannung des Rotors ermitteln und einen passenden Trafo
-besorgen.
+The sketch replaces the complete original controller. The 18 V transformer of
+the faulty original controller can often be reused. Otherwise, first determine
+the voltage at which the rotator starts reliably and obtain a suitable
+transformer.
 
-## Pinbelegung
+## Pinout
 
-| Funktion | Mega-Pin |
+| Function | Mega pin |
 | --- | --- |
-| Encoder A (CLK) | D3 (Interrupt) |
+| Encoder A (CLK) | D3 (interrupt) |
 | Encoder B (DT) | D2 |
-| Encoder-Taster (SW) | D4 |
-| Taster LEFT | D7 |
-| Taster RIGHT | D8 |
-| Relais 1 – Richtung | D22 |
-| Relais 2 – Trafo/Motor | D23 |
+| Encoder button (SW) | D4 |
+| Button LEFT | D7 |
+| Button RIGHT | D8 |
+| Relay 1 – direction | D22 |
+| Relay 2 – transformer/motor | D23 |
 | I²C SDA | 20 |
 | I²C SCL | 21 |
-| Versorgung | 5 V / GND |
+| Supply | 5 V / GND |
 
-Vorteil dieser Belegung: Der Geber-Eingang A hängt an einem interruptfähigen
-Pin, die Relais liegen weit entfernt von USB und I²C.
+Advantage of this assignment: encoder input A is on an interrupt-capable pin,
+and the relays are routed far away from USB and I²C.
 
-## Verdrahtung
+## Wiring
 
-### Drehgeber
+### Rotary encoder
 
 ```
 CLK (A) → D3
@@ -59,19 +69,19 @@ SW      → D4
 GND     → GND
 ```
 
-Alle Eingänge sind in der Software auf `INPUT_PULLUP` gesetzt.
+All inputs are configured as `INPUT_PULLUP` in software.
 
-> Hinweis: Im [Wiring Diagramm](../Wiring%20Diagramm.pdf) und im Wokwi-Aufbau
-> ist zwar die Verbindung CLK → D3 eingezeichnet, im Beschriftungstext steht
-> jedoch „CLK (A) → D2“. Maßgeblich ist der Sketch: `PIN_ENC_A` liegt auf **D3**
-> und ist der Interrupt-Pin, `PIN_ENC_B` auf **D2**. Wer A/B vertauscht, dreht
-> nur die Zählrichtung des Gebers um.
+> Note: In the [Wiring Diagram](../Wiring%20Diagramm.pdf) and in the Wokwi
+> layout the CLK → D3 connection is drawn that way, but the label text says
+> "CLK (A) → D2". The sketch is authoritative: `PIN_ENC_A` is on **D3** and is
+> the interrupt pin, `PIN_ENC_B` is on **D2**. Swapping A/B only reverses the
+> counting direction of the encoder.
 
-### Taster
+### Push buttons
 
 ```
-Taster LEFT  → D7 ↔ GND
-Taster RIGHT → D8 ↔ GND
+Button LEFT  → D7 ↔ GND
+Button RIGHT → D8 ↔ GND
 ```
 
 ### LCD (I²C)
@@ -83,153 +93,385 @@ SDA → Pin 20
 SCL → Pin 21
 ```
 
-> **Wichtig:** Am Mega **nicht** A4/A5 verwenden – das sind dort keine
-> I²C-Pins.
+> **Important:** On the Mega, do **not** use A4/A5 – those are not I²C pins
+> there.
 
-### Relaismodule (Steuerseite)
+### Relay modules (control side)
 
-Verwendet werden zwei leistungsarme Relaismodule. Übliche Arduino-Relaismodule
-benötigen am VCC-Anschluss eventuell eine externe Versorgung.
+Two low-power relay modules are used. Standard Arduino relay modules may
+require an external supply at VCC.
 
-| Modul | VCC | GND | IN |
+| Module | VCC | GND | IN |
 | --- | --- | --- | --- |
-| Relais 1 – Richtung | 5 V | GND | D22 |
-| Relais 2 – Trafo | 5 V | GND | D23 |
+| Relay 1 – direction | 5 V | GND | D22 |
+| Relay 2 – transformer | 5 V | GND | D23 |
 
-Die Module schalten typischerweise bei **LOW = EIN**. Im Ruhezustand sind beide
-Relais aus (`DIR` und `PWR` auf HIGH).
+The modules typically switch with **LOW = ON**. At rest both relays are off
+(`DIR` and `PWR` are HIGH).
 
-### Relaiskontakte / Rotor
+### Relay contacts / rotator
 
-**Relais 1 – Richtung (18 V AC)**
+**Relay 1 – direction (18 V AC)**
 
-- COM → 18 V AC vom Trafo
-- NC → Rotor Pin 1
-- NO → Rotor Pin 2
-- zweite 18-V-Leitung → direkt zum Rotor
+- COM → 18 V AC from the transformer
+- NC → rotator pin 1
+- NO → rotator pin 2
+- second 18 V wire → directly to the rotator
 
-**Relais 2 – Trafo (230 V)**
+**Relay 2 – transformer (230 V)**
 
 - Live (L) → COM
-- NO → Primärseite Trafo (L)
-- Neutral → direkt zum Trafo
-- PE (Erde) → Trafo / Gehäuse
+- NO → transformer primary (L)
+- Neutral → directly to the transformer
+- PE (earth) → transformer / housing
 
-Rechtslauf (CW) entspricht `DIR = LOW`, Linkslauf (CCW) `DIR = HIGH`. Dreht der
-Rotor verkehrt, NC/NO am Richtungsrelais bzw. Rotor Pin 1/2 tauschen.
+Clockwise (CW) corresponds to `DIR = LOW`, counter-clockwise (CCW) to
+`DIR = HIGH`. If the rotator turns the wrong way, swap NC/NO on the direction
+relay or rotator pin 1/2.
 
-> ⚠️ **Sicherheit:** Am Relais 2 liegen 230 V Netzspannung an. Arbeiten nur im
-> spannungslosen Zustand, Gehäuse und PE korrekt anschließen. Bei Unsicherheit
-> eine Elektrofachkraft hinzuziehen.
+> ⚠️ **Safety:** Mains voltage (230 V) is present at relay 2. Work only with
+> the power disconnected, and connect the housing and PE correctly. If in
+> doubt, consult a qualified electrician.
 
-## Bedienung
+## Operation
 
-| Bedienelement | Funktion |
+| Control | Function |
 | --- | --- |
-| Drehgeber drehen | Sollposition in 1°-Schritten (0–359°) |
-| Encoder-Taster | Fahrt zur Sollposition starten |
-| Taster LEFT | manuell links drehen (solange gedrückt) |
-| Taster RIGHT | manuell rechts drehen (solange gedrückt) |
-| LEFT + RIGHT (3 s) | automatische Kalibrierung starten |
-| LEFT + RIGHT + Encoder-Taster (2 s) | Menü „Rotationszeit“ öffnen |
-| Encoder-Taster im Menü | Wert speichern und Menü verlassen |
+| Turn the encoder | set target position in 1° steps (0–359°) |
+| Encoder button | start moving to the target position |
+| Button LEFT | manual rotation to the left (while held) |
+| Button RIGHT | manual rotation to the right (while held) |
+| LEFT + RIGHT (3 s) | start automatic calibration |
+| LEFT + RIGHT + encoder button (2 s) | open the "rotation time" menu |
+| Encoder button in the menu | save the value and leave the menu |
 
 **Display**
 
-- Zeile 1: `ACT 123°` – berechnete Istposition
-- Zeile 2: `SET 045°` – Sollposition, dazu der Status:
-  `AUTO` (Zielfahrt), `-->` / `<--` (Handbetrieb), `SET` (steht)
-- Startmeldung: `HI3/DL4SDW V1.5`
+- Line 1: `ACT 123°` – calculated current position
+- Line 2: `SET 045°` – target position, plus the status:
+  `AUTO` (target move), `-->` / `<--` (manual mode), `SET` (idle)
+- Boot message: `HI3/DL4SDW V1.5`
 
-Fahrten werden erst ab einer Differenz von mehr als 1° ausgelöst. Die
-Istposition wird auf 0–360° begrenzt, die Sollposition läuft im Kreis über
-0–359°; 360° und 0° sind derselbe Punkt.
+Movement only starts at a difference of more than 1°. The current position is
+clamped to 0–360°, the target position wraps around in the range 0–359°; 360°
+and 0° are the same point.
 
-## Rotationszeit einstellen
+## Setting the rotation time
 
-Die Rotationszeit bestimmt die Zeit pro Grad (`msPerDegree = rotationTimeMs / 360`).
-Sie ist auf 10–300 s begrenzt, der Standardwert ist **85,1 s** (85100 ms).
+The rotation time defines the time per degree
+(`msPerDegree = rotationTimeMs / 360`). It is limited to 10–300 s, the default
+is **85.1 s** (85100 ms).
 
-1. LEFT, RIGHT und Encoder-Taster gleichzeitig **> 2 s** halten.
-2. Das Display zeigt `ROTATION TIME` und den aktuellen Wert.
-3. Mit dem Drehgeber in **0,5-s-Schritten** verstellen.
-4. Encoder-Taster drücken – der Wert wird übernommen (auch `msPerDegree`) und
-   im EEPROM gespeichert.
+1. Hold LEFT, RIGHT and the encoder button simultaneously for **> 2 s**.
+2. The display shows `ROTATION TIME` and the current value.
+3. Change it with the encoder in **0.5 s steps**.
+4. Press the encoder button – the value is applied (including `msPerDegree`)
+   and stored in EEPROM.
 
 
-### Erstinbetriebnahme per Stoppuhr (Alternative)
+### Initial setup with a stopwatch (alternative)
 
-1. Controller verdrahten, Sketch hochladen.
-2. Rotor mit „links“ bis zum Endanschlag fahren (das ist 0°).
-3. „Rechts“ gedrückt halten, bis der Rotor stoppt (360°), und die Zeit messen.
-4. Zurück nach links fahren und erneut messen. Beide Zeiten sollten gleich
-   sein; sonst den Mittelwert bilden.
-5. Zeit in Sekunden × 1000 = Rotationszeit in ms – ins Menü eintragen.
+1. Wire the controller and upload the sketch.
+2. Drive the rotator "left" to the end stop (this is 0°).
+3. Hold "right" until the rotator stops (360°) and measure the time.
+4. Drive it back to the left and measure again. Both times should be equal;
+   otherwise calculate the average.
+5. Time in seconds × 1000 = rotation time in ms – enter it in the menu.
 
-Die Rotoren haben eingebaute Endschalter und können nicht überdrehen.
+The rotators have built-in limit switches and cannot over-rotate.
 
-## Kalibrierung
+## Calibration
 
-Da es keine Rückmeldung gibt, muss der Rotor regelmäßig neu synchronisiert
-werden.
+Because there is no feedback, the rotator must be re-synchronised regularly.
 
-**Automatisch:** LEFT + RIGHT **> 3 s** halten. Der Rotor fährt 90 s nach rechts
-(Endanschlag = 360°), wartet 5 s, fährt 90 s nach links (Endanschlag = 0°) und
-kehrt anschließend zur vorher eingestellten Sollposition zurück. Das dauert
-etwa 5 Minuten; ein Tastendruck bricht die Rückfahrt ab.
+**Automatic:** Hold LEFT + RIGHT for **> 3 s**. The rotator turns right for 90 s
+(end stop = 360°), waits 5 s, turns left for 90 s (end stop = 0°) and then
+returns to the previously set target position. This takes about 5 minutes;
+pressing a button aborts the return travel.
 
-**Manuell:** Mit LEFT oder RIGHT bis an den Endanschlag fahren und den Taster
-ein paar Sekunden weiter halten. Die Position wird bei 0° bzw. 360° begrenzt
-und beim Loslassen gespeichert – damit ist der Nullpunkt wieder definiert.
+**Manual:** Drive to the end stop with LEFT or RIGHT and keep the button pressed
+for a few more seconds. The position is clamped at 0° or 360° respectively and
+stored when the button is released – the zero point is defined again.
 
-## Serielle Schnittstelle (Yaesu-kompatibel)
+## Serial interface (Yaesu-compatible)
 
-`Serial.begin(1200)`, Befehle mit `\r` oder `\n` abschließen, Groß-/Kleinschreibung
-ist egal.
+`Serial.begin(1200)`, terminate commands with `\r` or `\n`, case does not
+matter.
 
-| Befehl | Bedeutung | Antwort |
+| Command | Meaning | Response |
 | --- | --- | --- |
-| `C` | Position abfragen | `+0123` (4-stellig, führende Nullen) |
-| `S` | Fahrt stoppen | `OK123` (aktuelle Position) |
-| `M123` | Zielposition 0–360 anfahren | `OK123` (Zielposition) |
+| `C` | query position | `+0123` (4 digits, leading zeros) |
+| `S` | stop movement | `OK123` (current position) |
+| `M123` | move to target position 0–360 | `OK123` (target position) |
 
-Ungültige Zielwerte (außerhalb 0–360) werden ignoriert. Die Schnittstelle ist
-mit N1MM+, DXLab DXView und einer eigenen DXRotor-Anwendung getestet.
+Invalid target values (outside 0–360) are ignored. The interface is tested
+with N1MM+, DXLab DXView and a custom DXRotor application.
 
 ## EEPROM
 
-| Adresse | Inhalt | Typ |
+| Address | Content | Type |
 | --- | --- | --- |
-| 0 | Istposition | `float` |
-| 4 | Rotationszeit in ms | `float` |
+| 0 | current position | `float` |
+| 4 | rotation time in ms | `float` |
 
-Beim Start werden beide Werte geprüft: Position nur 0–360, Rotationszeit nur
-10 000–300 000 ms, sonst werden Standardwerte (0° / 85 100 ms) verwendet.
+Both values are validated at startup: position only 0–360, rotation time only
+10,000–300,000 ms, otherwise the defaults (0° / 85,100 ms) are used.
 
-## Bibliotheken und Bauen
+## Libraries and building
 
-- `Wire` (im Arduino-Paket enthalten)
-- `LiquidCrystal_I2C` (z. B. von Frank de Brabander)
-- `EEPROM` (im Arduino-Paket enthalten)
+- `Wire` (included in the Arduino package)
+- `LiquidCrystal_I2C` (e.g. by Frank de Brabander)
+- `EEPROM` (included in the Arduino package)
 
-Board: **Arduino Mega or Mega 2560**, Prozessor **ATmega2560**. Weicht die
-LCD-Adresse von `0x27` ab, in Zeile 19 anpassen:
+Board: **Arduino Mega or Mega 2560**, processor **ATmega2560**. If the LCD
+address differs from `0x27`, change it on line 19:
 `LiquidCrystal_I2C lcd(0x3F, 16, 2);`
 
-## Dateien
+## Files
 
-- [Rotator_1_5.ino](Rotator_1_5.ino) – Sketch
-- [Wiring Diagramm.pdf](../Wiring%20Diagramm.pdf) – Verdrahtungsplan
-- [diagram.json](../diagram.json) – Wokwi-Aufbau der Schaltung (Simulation)
+- [Rotator_1_5.ino](Rotator_1_5.ino) – sketch
+- [Wiring Diagramm.pdf](../Wiring%20Diagramm.pdf) – wiring plan
+- [diagram.json](../diagram.json) – Wokwi layout of the circuit (simulation)
 
-## Bekannte Einschränkungen
+## Known limitations
 
-- Keine Positionsrückmeldung: Die Istposition läuft mit der Zeit auseinander
-  (Motordrehzahl, Temperatur, Last). Regelmäßig kalibrieren.
-- Der Kalibrierlauf ist fest auf **90 s pro Richtung** programmiert und passt
-  nicht zu Rotoren mit deutlich längeren Umdrehungszeiten; hier den Lauf
-  anpassen oder manuell kalibrieren.
-- Die Position wird bei jedem Stopp ins EEPROM geschrieben – bei sehr
-  häufigen Fahrten erhöht das den EEPROM-Verschleiß.
-- Während einer Kalibrierung oder im Rotationszeit-Menü ist der Encoder für die
-  Zielvorwahl gesperrt.
+- No position feedback: the current position drifts over time (motor speed,
+  temperature, load). Calibrate regularly.
+- The calibration run is hard-coded to **90 s per direction** and does not
+  match rotators with significantly longer rotation times; adjust the run or
+  calibrate manually in that case.
+- The position is written to EEPROM on every stop – with very frequent moves
+  this increases EEPROM wear.
+- During calibration or in the rotation-time menu the encoder is locked for
+  target preselection.
+
+
+- **Target preset** via rotary encoder (0–360°)
+- **Manual mode** using two push buttons (left/right)
+- **16×2 LCD** (I²C) showing current/target position and status
+- **Calibration function** for the mechanical zero position
+- **Yaesu-compatible serial interface** (tested with N1MM+, DXLab DXView and a
+  custom DXRotor application)
+- Position and rotation time are stored in **EEPROM**
+
+## Hardware
+
+| Part | Note |
+| --- | --- |
+| Arduino **Mega 2560** | required (pins 20/21 for I²C, 22/23 for the relays) |
+| 2 relay modules | single-pole, for direction and motor switching |
+| Rotary encoder with push button | e.g. KY-040 |
+| 2 push buttons | for manual left/right and calibration |
+| LCD 16×2 with I²C adapter | address usually `0x27` or `0x3F` |
+| Transformer | voltage at which the rotator starts reliably (usually 18 V AC) |
+
+The sketch replaces the complete original controller. The 18 V transformer of
+the faulty original controller can often be reused. Otherwise, first determine
+the voltage at which the rotator starts reliably and obtain a suitable
+transformer.
+
+## Pinout
+
+| Function | Mega pin |
+| --- | --- |
+| Encoder A (CLK) | D3 (interrupt) |
+| Encoder B (DT) | D2 |
+| Encoder button (SW) | D4 |
+| Button LEFT | D7 |
+| Button RIGHT | D8 |
+| Relay 1 – direction | D22 |
+| Relay 2 – transformer/motor | D23 |
+| I²C SDA | 20 |
+| I²C SCL | 21 |
+| Supply | 5 V / GND |
+
+Advantage of this assignment: encoder input A is on an interrupt-capable pin,
+and the relays are routed far away from USB and I²C.
+
+## Wiring
+
+### Rotary encoder
+
+```
+CLK (A) → D3
+DT  (B) → D2
+SW      → D4
++       → 5V
+GND     → GND
+```
+
+All inputs are configured as `INPUT_PULLUP` in software.
+
+> Note: In the [Wiring Diagram](../Wiring%20Diagramm.pdf) and in the Wokwi
+> layout the CLK → D3 connection is drawn that way, but the label text says
+> "CLK (A) → D2". The sketch is authoritative: `PIN_ENC_A` is on **D3** and is
+> the interrupt pin, `PIN_ENC_B` is on **D2**. Swapping A/B only reverses the
+> counting direction of the encoder.
+
+### Push buttons
+
+```
+Button LEFT  → D7 ↔ GND
+Button RIGHT → D8 ↔ GND
+```
+
+### LCD (I²C)
+
+```
+VCC → 5V
+GND → GND
+SDA → Pin 20
+SCL → Pin 21
+```
+
+> **Important:** On the Mega, do **not** use A4/A5 – those are not I²C pins
+> there.
+
+### Relay modules (control side)
+
+Two low-power relay modules are used. Standard Arduino relay modules may
+require an external supply at VCC.
+
+| Module | VCC | GND | IN |
+| --- | --- | --- | --- |
+| Relay 1 – direction | 5 V | GND | D22 |
+| Relay 2 – transformer | 5 V | GND | D23 |
+
+The modules typically switch with **LOW = ON**. At rest both relays are off
+(`DIR` and `PWR` are HIGH).
+
+### Relay contacts / rotator
+
+**Relay 1 – direction (18 V AC)**
+
+- COM → 18 V AC from the transformer
+- NC → rotator pin 1
+- NO → rotator pin 2
+- second 18 V wire → directly to the rotator
+
+**Relay 2 – transformer (230 V)**
+
+- Live (L) → COM
+- NO → transformer primary (L)
+- Neutral → directly to the transformer
+- PE (earth) → transformer / housing
+
+Clockwise (CW) corresponds to `DIR = LOW`, counter-clockwise (CCW) to
+`DIR = HIGH`. If the rotator turns the wrong way, swap NC/NO on the direction
+relay or rotator pin 1/2.
+
+> ⚠️ **Safety:** Mains voltage (230 V) is present at relay 2. Work only with
+> the power disconnected, and connect the housing and PE correctly. If in
+> doubt, consult a qualified electrician.
+
+## Operation
+
+| Control | Function |
+| --- | --- |
+| Turn the encoder | set target position in 1° steps (0–359°) |
+| Encoder button | start moving to the target position |
+| Button LEFT | manual rotation to the left (while held) |
+| Button RIGHT | manual rotation to the right (while held) |
+| LEFT + RIGHT (3 s) | start automatic calibration |
+| LEFT + RIGHT + encoder button (2 s) | open the "rotation time" menu |
+| Encoder button in the menu | save the value and leave the menu |
+
+**Display**
+
+- Line 1: `ACT 123°` – calculated current position
+- Line 2: `SET 045°` – target position, plus the status:
+  `AUTO` (target move), `-->` / `<--` (manual mode), `SET` (idle)
+- Boot message: `HI3/DL4SDW V1.5`
+
+Movement only starts at a difference of more than 1°. The current position is
+clamped to 0–360°, the target position wraps around in the range 0–359°; 360°
+and 0° are the same point.
+
+## Setting the rotation time
+
+The rotation time defines the time per degree
+(`msPerDegree = rotationTimeMs / 360`). It is limited to 10–300 s, the default
+is **85.1 s** (85100 ms).
+
+1. Hold LEFT, RIGHT and the encoder button simultaneously for **> 2 s**.
+2. The display shows `ROTATION TIME` and the current value.
+3. Change it with the encoder in **0.5 s steps**.
+4. Press the encoder button – the value is applied (including `msPerDegree`)
+   and stored in EEPROM.
+
+
+### Initial setup with a stopwatch (alternative)
+
+1. Wire the controller and upload the sketch.
+2. Drive the rotator "left" to the end stop (this is 0°).
+3. Hold "right" until the rotator stops (360°) and measure the time.
+4. Drive it back to the left and measure again. Both times should be equal;
+   otherwise calculate the average.
+5. Time in seconds × 1000 = rotation time in ms – enter it in the menu.
+
+The rotators have built-in limit switches and cannot over-rotate.
+
+## Calibration
+
+Because there is no feedback, the rotator must be re-synchronised regularly.
+
+**Automatic:** Hold LEFT + RIGHT for **> 3 s**. The rotator turns right for 90 s
+(end stop = 360°), waits 5 s, turns left for 90 s (end stop = 0°) and then
+returns to the previously set target position. This takes about 5 minutes;
+pressing a button aborts the return travel.
+
+**Manual:** Drive to the end stop with LEFT or RIGHT and keep the button pressed
+for a few more seconds. The position is clamped at 0° or 360° respectively and
+stored when the button is released – the zero point is defined again.
+
+## Serial interface (Yaesu-compatible)
+
+`Serial.begin(1200)`, terminate commands with `\r` or `\n`, case does not
+matter.
+
+| Command | Meaning | Response |
+| --- | --- | --- |
+| `C` | query position | `+0123` (4 digits, leading zeros) |
+| `S` | stop movement | `OK123` (current position) |
+| `M123` | move to target position 0–360 | `OK123` (target position) |
+
+Invalid target values (outside 0–360) are ignored. The interface is tested
+with N1MM+, DXLab DXView and a custom DXRotor application.
+
+## EEPROM
+
+| Address | Content | Type |
+| --- | --- | --- |
+| 0 | current position | `float` |
+| 4 | rotation time in ms | `float` |
+
+Both values are validated at startup: position only 0–360, rotation time only
+10,000–300,000 ms, otherwise the defaults (0° / 85,100 ms) are used.
+
+## Libraries and building
+
+- `Wire` (included in the Arduino package)
+- `LiquidCrystal_I2C` (e.g. by Frank de Brabander)
+- `EEPROM` (included in the Arduino package)
+
+Board: **Arduino Mega or Mega 2560**, processor **ATmega2560**. If the LCD
+address differs from `0x27`, change it on line 19:
+`LiquidCrystal_I2C lcd(0x3F, 16, 2);`
+
+## Files
+
+- [Rotator_1_5.ino](Rotator_1_5.ino) – sketch
+- [Wiring Diagramm.pdf](../Wiring%20Diagramm.pdf) – wiring plan
+- [diagram.json](../diagram.json) – Wokwi layout of the circuit (simulation)
+
+## Known limitations
+
+- No position feedback: the current position drifts over time (motor speed,
+  temperature, load). Calibrate regularly.
+- The calibration run is hard-coded to **90 s per direction** and does not
+  match rotators with significantly longer rotation times; adjust the run or
+  calibrate manually in that case.
+- The position is written to EEPROM on every stop – with very frequent moves
+  this increases EEPROM wear.
+- During calibration or in the rotation-time menu the encoder is locked for
+  target preselection.
