@@ -13,7 +13,7 @@
 
 /* ================= EEPROM ================= */
 const int EEPROM_ADDR_POS = 0;
-const int EEPROM_ADDR_ROT_TIME = 4;   // Speicherplatz f�r rotationTimeMs
+const int EEPROM_ADDR_ROT_TIME = 4;   // rotationTimeMs
 
 /* ================= DISPLAY ================= */
 LiquidCrystal_I2C lcd(0x27, 16, 2);
