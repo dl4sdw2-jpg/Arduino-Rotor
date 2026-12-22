@@ -71,7 +71,7 @@ GND     → GND
 
 All inputs are configured as `INPUT_PULLUP` in software.
 
-> Note: In the [Wiring Diagram](../Wiring%20Diagramm.pdf) and in the Wokwi
+> Note: In the [Wiring Diagram](Wiring%20Diagramm.pdf) and in the Wokwi
 > layout the CLK → D3 connection is drawn that way, but the label text says
 > "CLK (A) → D2". The sketch is authoritative: `PIN_ENC_A` is on **D3** and is
 > the interrupt pin, `PIN_ENC_B` is on **D2**. Swapping A/B only reverses the
@@ -236,9 +236,9 @@ Source Code.
 
 ## Files
 
-- [Rotator_1_5.ino](Rotator_1_5.ino) – sketch
-- [Wiring Diagramm.pdf](../Wiring%20Diagramm.pdf) – wiring plan
-- [diagram.json](../diagram.json) – Wokwi layout of the circuit (simulation)
+- [Rotator_1_5.ino](Rotator_1_5/Rotator_1_5.ino) – sketch
+- [Wiring Diagramm.pdf](Wiring%20Diagramm.pdf) – wiring plan
+- [diagram.json](diagram.json) – Wokwi layout of the circuit (simulation)
 
 ## Known limitations
 
